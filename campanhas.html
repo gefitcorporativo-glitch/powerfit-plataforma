@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Campanhas · Power Fit</title>
+<script src="tema.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -850,6 +851,7 @@ function renderGridCampanhas(){
       <div class="cmeta">${c.mes_referencia} · R$${(c.investimento_trafego||0).toLocaleString('pt-BR')} investido</div>
       <div class="camp-perfis">${(c.perfis||[]).filter(p=>!ehTreinador()||p==='sucesso_cliente').map(p=>`<span class="ptag ptag-${p}">${PERFIL_LABEL[p]||p}</span>`).join('')}</div>
       ${c.status==='planejamento'?'<div style="margin-top:8px;font-size:12px;color:var(--laranja)">↻ Clique para continuar o upload</div>':''}
+      ${c.status==='encerrada'&&c.fechamento?`<div style="margin-top:8px;font-size:12.5px" onclick="event.stopPropagation()"><button class="btn-gh" style="padding:5px 10px;font-size:12px" onclick="encVerFechamentoPorId('${c.id}')">🏁 Ver fechamento</button> <span style="color:var(--texto2)">${c.fechamento.totais.convertidos} de ${c.fechamento.totais.total} convertidos</span></div>`:''}
     </div>`).join('');
 }
 
@@ -1925,6 +1927,7 @@ function trocarPerfilKanban(perfil){
   document.getElementById('btnAtribuirCarteira').style.display=ehRestrito()?'none':'inline-flex';
   renderKanbanBoard();
   renderKbSummary();
+  if(window.encAtualizarKanban)encAtualizarKanban();
 }
 function nomeConsultora(id){const c=consultoras.find(x=>x.id===id);return c?c.nome:'-';}
 
@@ -1976,7 +1979,7 @@ function renderKbSummary(){
   const roas=invest>0?(receitaConvertidos/invest):0;
 
   const inicio=kbCampanha.created_at?new Date(kbCampanha.created_at).toLocaleDateString('pt-BR'):'-';
-  const fim=kbCampanha.status==='encerrada'?(kbCampanha.updated_at?new Date(kbCampanha.updated_at).toLocaleDateString('pt-BR'):'-'):'Em andamento';
+  const fim=kbCampanha.status==='encerrada'?((kbCampanha.encerrada_em||kbCampanha.updated_at)?new Date(Number(kbCampanha.encerrada_em||kbCampanha.updated_at)).toLocaleDateString('pt-BR'):'-'):'Em andamento';
 
   // Quebra objetiva por consultor(a), só visível pra gestor(a)/admin (consultor(a) já vê
   // só os próprios cards, não precisa da comparação).
@@ -2060,7 +2063,7 @@ function renderKbCard(c){
   const badgeCadencia=ETAPAS_COMPROMISSO.includes(c.etapa_atual)?'📅':`${c.cadencia_atual}/${totCard}`;
   const perfilBadge=(ehEspacoGefit()&&tagsConfig)?((c.tags&&c.tags.modelo&&tagLabel('modelo',c.tags.modelo))?`<span class="kperfil" style="font-size:10px">${tagLabel('modelo',c.tags.modelo)}</span>`:''):(c.perfil_qualificacao?`<span class="kperfil kperfil-${c.perfil_qualificacao}">${c.perfil_qualificacao}%</span>`:'');
   return `
-    <div class="kb-card ${PTAG_CLASS[c.perfil]}-b" draggable="true" data-id="${c.id}"
+    <div class="kb-card ${PTAG_CLASS[c.perfil]}-b" draggable="${window.encTravada&&encTravada()?'false':'true'}" data-id="${c.id}"
          ondragstart="onDragStartCard(event,'${c.id}')" ondragend="onDragEndCard(event)"
          onclick="abrirCardModal('${c.id}')">
       <h5>${c.nome}${perfilBadge}</h5>
@@ -2168,6 +2171,7 @@ async function registrarLinhaVenda(card,dados){
 async function onDropCard(ev,novaEtapa){
   ev.preventDefault();
   ev.currentTarget.classList.remove('drag-over');
+  if(window.encTravada&&encTravada()){toast('Campanha encerrada: os cards não podem ser movidos.',true);dragCardId=null;return;}
   if(!dragCardId)return;
   let data=null,hora=null;
   if(ETAPAS_QUE_PEDEM_DATA.includes(novaEtapa)){
@@ -2341,10 +2345,12 @@ const ACOES_CONTATO=[
 let cardAberto=null;
 let acaoConfirmadaNesteCard=false; // controla a trava
 let formTocado=false; // true assim que a consultora mexe em algo do formulário de registro (não conta só abrir/consultar)
+function hojeLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let interacaoHojeAtual=null; // registro de hoje já existente pra esse card (se houver), permite atualizar em vez de duplicar
 let modoScriptCompromisso='confirmacao'; // 'confirmacao' ou 'reconexao', só usado em Modo Compromisso
 
 async function abrirCardModal(cardId){
+  if(window.encTravada&&encTravada()){encVerCard(cardId);return;} // campanha encerrada: só consulta
   cardAberto=kbCards.find(c=>c.id===cardId);
   if(!cardAberto)return;
   acaoConfirmadaNesteCard=(cardAberto.status!=='ativo'); // só trava quando o card está ativo
@@ -2355,8 +2361,8 @@ async function abrirCardModal(cardId){
   interacaoHojeAtual=null;
   if(cardAberto.status==='ativo'){
     try{
-      const hoje=new Date().toISOString().slice(0,10);
-      const existentes=await sbGet('powerfit_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&order=created_at.desc`);
+      const hoje=hojeLocal();
+      const existentes=await sbGet('powerfit_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=neq.compromisso&order=created_at.desc`);
       interacaoHojeAtual=existentes[0]||null;
       // se a última interação registrada foi "não compareceu", já abre direto na Reconexão
       const ultimaGeral=await sbGet('powerfit_campanha_interacoes',`card_id=eq.${cardAberto.id}&order=created_at.desc&limit=1`);
@@ -2377,7 +2383,7 @@ function renderCardModalBody(){
   const cadenciaEsgotada=c.cadencia_atual>=totalCad;
   const sugestaoData=new Date();sugestaoData.setDate(sugestaoData.getDate()+2);
   const sugestaoISO=c.proxima_acao_data||sugestaoData.toISOString().slice(0,10);
-  const acoesPrevias=interacaoHojeAtual&&interacaoHojeAtual.resultado?interacaoHojeAtual.resultado.split(','):[];
+  const acoesPrevias=[]; // cada registro é novo: o formulário sempre abre limpo
   const acoesDisponiveis=c.perfil==='renovacao'?ACOES_CONTATO.filter(a=>a.k!=='ag_experiencia'):ACOES_CONTATO;
   const emModoCompromisso=ETAPAS_COMPROMISSO.includes(c.etapa_atual);
   const semScript=ETAPAS_SEM_SCRIPT.includes(c.etapa_atual);
@@ -2459,7 +2465,6 @@ function renderCardModalBody(){
         <div class="at-script-texto" id="scriptAtendimentoTexto">${scriptTexto}</div>
       </div>
       ${ehEspacoGefit()?'':`<div style="margin:-6px 0 14px"><button class="btn-gh" style="font-size:12px;padding:6px 12px" onclick="abrirBibliotecaAcademia&&abrirBibliotecaAcademia({funil:'exp',etapa:modoScriptCompromisso==='reconexao'?'faltou':'confirma'})">📚 Mais opções (funil Experiência → Matrícula)</button></div>`}
-      ${interacaoHojeAtual?'<div style="font-size:12px;color:var(--verde);margin-bottom:10px">✓ Já tem registro de hoje pra esse card, marque o que mudou e salve de novo.</div>':''}
       <label class="fl" style="display:block;margin-bottom:8px">O que aconteceu?</label>
       <div class="at-checks">
         ${ACOES_COMPROMISSO.map(a=>`
@@ -2476,12 +2481,12 @@ function renderCardModalBody(){
         </select>
         ${!treinadores.length?'<p style="font-size:11.5px;color:var(--vermelho);margin-top:6px">Nenhum(a) treinador(a) cadastrado, clique em "👥 Treinadores(as)" no topo do Kanban pra adicionar.</p>':''}
       </div>
-      <div class="fg" style="margin-bottom:10px"><label class="fl">Nota (opcional)</label><input class="fi" id="notaContato" placeholder="Alguma observação relevante..." value="${interacaoHojeAtual?.nota||''}" oninput="formTocado=true"></div>
+      <div class="fg" style="margin-bottom:10px"><label class="fl">Nota (opcional)</label><input class="fi" id="notaContato" placeholder="Alguma observação relevante..." value="${''}" oninput="formTocado=true"></div>
       <div class="form-row" style="margin-bottom:14px">
         <div class="fg"><label class="fl">Se remarcou/faltou: nova data</label><input type="date" class="fi" id="proximaDataContato" value="${sugestaoISO}" onchange="formTocado=true"></div>
         <div class="fg"><label class="fl">Nova hora</label><input type="time" class="fi" id="proximaHoraContato" value="${c.hora_agendamento||'09:00'}" onchange="formTocado=true"></div>
       </div>
-      <button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="registrarCompromissoCard()">✅ ${interacaoHojeAtual?'Atualizar registro de hoje':'Registrar e salvar'}</button>
+      <button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="registrarCompromissoCard()">✅ Registrar</button>
     `;
   }else if(c.status==='ativo'&&semScript){
     blocoAtendimento=`<div style="color:var(--texto2);font-size:13px;margin-bottom:14px">Experiência em andamento, acompanhe presencialmente. Quando concluir, mova o card pra etapa seguinte na seção "Ver dados completos" abaixo.</div>`;
@@ -2497,8 +2502,8 @@ function renderCardModalBody(){
       ${blocoAqui(scriptAtual)}
       ${blocoOpcao2(scriptAtual,c.nome)}
       ${ehEspacoGefit()?'<button class="btn-gh" style="width:100%;margin:-4px 0 14px;font-size:13px" onclick="abrirConversaQualificacao()">💬 O lead respondeu? Ver as próximas mensagens da conversa</button>':''}
-      ${interacaoHojeAtual?'<div style="font-size:12px;color:var(--verde);margin-bottom:10px">✓ Já tem registro de hoje pra esse card, marque o que mudou e salve de novo.</div>':''}
-      <label class="fl" style="display:block;margin-bottom:8px">O que já aconteceu nesse contato? (marque quantos fizerem sentido)</label>
+      ${interacaoHojeAtual?`<div style="font-size:12px;color:var(--verde);margin-bottom:10px">✓ Hoje já teve a ${interacaoHojeAtual.tentativa_numero||c.cadencia_atual}ª tentativa. Um novo registro entra como complemento, sem somar tentativa.</div>`:''}
+      <label class="fl" style="display:block;margin-bottom:8px">Registrar contato de hoje: o que foi feito? (marque quantos fizerem sentido)</label>
       <div class="at-checks">
         ${acoesDisponiveis.map(a=>`
           <label class="at-check-item">
@@ -2512,9 +2517,9 @@ function renderCardModalBody(){
           <div class="fg"><label class="fl">Hora</label><input type="time" class="fi" id="agendamentoInlineHora" value="${c.hora_agendamento||'09:00'}" onchange="formTocado=true"></div>
         </div>
       </div>
-      <div class="fg" style="margin-bottom:10px"><label class="fl">Nota (opcional)</label><input class="fi" id="notaContato" placeholder="Alguma observação relevante..." value="${interacaoHojeAtual?.nota||''}" oninput="formTocado=true"></div>
-      <div class="fg" style="margin-bottom:14px"><label class="fl">Próximo contato (obrigatório)</label><input type="date" class="fi" id="proximaDataContato" value="${sugestaoISO}" onchange="formTocado=true"></div>
-      <button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="registrarContatoCard()">✅ ${interacaoHojeAtual?'Atualizar registro de hoje':'Registrar contato e avançar'}</button>
+      <div class="fg" style="margin-bottom:10px"><label class="fl">Nota (opcional)</label><input class="fi" id="notaContato" placeholder="Alguma observação relevante..." value="${''}" oninput="formTocado=true"></div>
+      <div class="fg" style="margin-bottom:14px"><label class="fl">${interacaoHojeAtual?'Próximo contato (opcional, mude se precisar)':'Próximo contato (obrigatório)'}</label><input type="date" class="fi" id="proximaDataContato" value="${sugestaoISO}" onchange="formTocado=true"></div>
+      <button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="registrarContatoCard()">✅ ${interacaoHojeAtual?'Registrar complemento':'Registrar contato e avançar'}</button>
     `;
   }else if(c.status==='ativo'&&cadenciaEsgotada){
     blocoAtendimento=`<div class="at-trava-msg show">A cadência de ${c.cadencia_total} tentativas terminou sem conversão. Mova para <b>Cadência Futura</b> abaixo (o sistema calcula a próxima data automaticamente) ou envie para Perdas.</div>`;
@@ -2610,17 +2615,19 @@ async function registrarContatoCard(){
   if(!marcados.length){toast('Marque pelo menos uma ação realizada',true);return;}
   const nota=document.getElementById('notaContato').value.trim();
   const proximaData=document.getElementById('proximaDataContato').value;
-  if(!proximaData){toast('Informe a próxima data de contato',true);return;}
   const c=cardAberto;
-  const resultadoCSV=marcados.join(',');
   const ehNovoRegistroHoje=!interacaoHojeAtual;
+  if(ehNovoRegistroHoje&&!proximaData){toast('Informe a próxima data de contato',true);return;}
+  const resultadoCSV=marcados.join(',');
   try{
-    if(interacaoHojeAtual){
-      await fetch(`${SB_URL}/rest/v1/powerfit_campanha_interacoes?id=eq.${interacaoHojeAtual.id}`,{method:'PATCH',headers:H,body:JSON.stringify({resultado:resultadoCSV,nota})});
-    }else{
-      await sbPost('powerfit_campanha_interacoes',{card_id:c.id,data:new Date().toISOString().slice(0,10),canal:scriptsDoPerfil(c.perfil)[c.cadencia_atual]?.tipo||'',tentativa_numero:c.cadencia_atual+1,resultado:resultadoCSV,nota,consultora_id:c.consultora_id,created_at:Date.now()});
-    }
-    const patch={proxima_acao_data:proximaData,updated_at:Date.now()};
+    // Cada contato vira uma linha nova no histórico. O 1º do dia conta tentativa; os seguintes são complemento da mesma tentativa.
+    await sbPost('powerfit_campanha_interacoes',{card_id:c.id,data:hojeLocal(),
+      canal:ehNovoRegistroHoje?(scriptsDoPerfil(c.perfil)[c.cadencia_atual]?.tipo||''):(interacaoHojeAtual.canal||''),
+      tentativa_numero:ehNovoRegistroHoje?c.cadencia_atual+1:(interacaoHojeAtual.tentativa_numero||c.cadencia_atual),
+      resultado:resultadoCSV,nota,registrado_por:(sessao&&sessao.nome)||null,consultora_id:c.consultora_id,created_at:Date.now()});
+    const patch={updated_at:Date.now()};
+    const mudouProxima=!!proximaData&&(ehNovoRegistroHoje||proximaData!==c.proxima_acao_data);
+    if(proximaData)patch.proxima_acao_data=proximaData;
     if(ehNovoRegistroHoje){
       patch.cadencia_atual=c.cadencia_atual+1;
       if(c.etapa_atual==='lista'){
@@ -2651,14 +2658,14 @@ async function registrarContatoCard(){
       if(idxNova2>idxMax2)patch.etapa_maxima=patch.etapa_atual;
     }
     await sbPatch('powerfit_campanha_cards',c.id,patch);
-    toast(ehNovoRegistroHoje?`Contato registrado, tentativa ${c.cadencia_atual+1}/${c.cadencia_total}`:'Registro de hoje atualizado!');
+    toast(ehNovoRegistroHoje?`Contato registrado, tentativa ${c.cadencia_atual+1}/${c.cadencia_total}`:'Complemento registrado no histórico');
 
     // Gera a tarefa correspondente na Agenda unificada, o que mudou define a categoria
     if(patch.etapa_atual==='exp_agendada'){
       await criarTarefaAgendaCampanhas(c,'exp_agendada',`Experiência agendada, ${c.nome}`,patch.data_agendamento);
     }else if(patch.etapa_atual==='agendada_matricula'||patch.etapa_atual==='feedback_matricula'){
       await criarTarefaAgendaCampanhas(c,'visita_matricula',`Visita/Matrícula agendada, ${c.nome}`,patch.data_agendamento);
-    }else{
+    }else if(mudouProxima){
       await criarTarefaAgendaCampanhas(c,'cadencia',`Retorno de cadência, ${c.nome}`,proximaData);
     }
 
@@ -2667,8 +2674,8 @@ async function registrarContatoCard(){
     renderKanbanBoard();
     renderKbSummary();
     cardAberto=kbCards.find(x=>x.id===c.id)||cardAberto;
-    const hoje=new Date().toISOString().slice(0,10);
-    const existentes=await sbGet('powerfit_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&order=created_at.desc`);
+    const hoje=hojeLocal();
+    const existentes=await sbGet('powerfit_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=neq.compromisso&order=created_at.desc`);
     interacaoHojeAtual=existentes[0]||null;
     renderCardModalBody();
   }catch(e){console.error(e);toast('Erro ao registrar contato',true);}
@@ -2697,11 +2704,7 @@ async function registrarCompromissoCard(){
   const resultadoCSV=marcados.join(',');
   const ehNovoRegistroHoje=!interacaoHojeAtual;
   try{
-    if(interacaoHojeAtual){
-      await fetch(`${SB_URL}/rest/v1/powerfit_campanha_interacoes?id=eq.${interacaoHojeAtual.id}`,{method:'PATCH',headers:H,body:JSON.stringify({resultado:resultadoCSV,nota,treinador_id:treinadorId})});
-    }else{
-      await sbPost('powerfit_campanha_interacoes',{card_id:c.id,data:new Date().toISOString().slice(0,10),canal:'compromisso',tentativa_numero:null,resultado:resultadoCSV,nota,consultora_id:c.consultora_id,treinador_id:treinadorId,created_at:Date.now()});
-    }
+      await sbPost('powerfit_campanha_interacoes',{card_id:c.id,data:hojeLocal(),canal:'compromisso',tentativa_numero:null,resultado:resultadoCSV,nota,registrado_por:(sessao&&sessao.nome)||null,consultora_id:c.consultora_id,treinador_id:treinadorId,created_at:Date.now()});
     const patch={updated_at:Date.now()};
     if(precisaNovaData){patch.data_agendamento=novaData;patch.hora_agendamento=novaHora;}
     if(treinadorId)patch.treinador_id=treinadorId;
@@ -2723,8 +2726,8 @@ async function registrarCompromissoCard(){
     renderKanbanBoard();
     renderKbSummary();
     cardAberto=kbCards.find(x=>x.id===c.id)||cardAberto;
-    const hoje=new Date().toISOString().slice(0,10);
-    const existentes=await sbGet('powerfit_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&order=created_at.desc`);
+    const hoje=hojeLocal();
+    const existentes=await sbGet('powerfit_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=neq.compromisso&order=created_at.desc`);
     interacaoHojeAtual=existentes[0]||null;
     renderCardModalBody();
   }catch(e){console.error(e);toast('Erro ao registrar',true);}
@@ -3527,5 +3530,9 @@ async function pularUploadPerfil(){
 }
 
 </script>
+<script>window.CAMP_TBL={campanhas:'powerfit_campanhas',cards:'powerfit_campanha_cards',interacoes:'powerfit_campanha_interacoes'};</script>
+<script src="campanhas-encerramento.js"></script>
+<script src="campanhas-historico.js"></script>
+<script src="campanhas-card-paisagem.js"></script>
 </body>
 </html>
