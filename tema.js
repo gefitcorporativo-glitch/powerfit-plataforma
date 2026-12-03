@@ -4,7 +4,7 @@
    No tema claro, o menu lateral e a barra do topo continuam escuros.
    ============================================================ */
 (function(){
-const CHAVE='pf_tema';
+const CHAVE='tema_'+(location.pathname.split('/')[1]||'hub');
 let tema='escuro';
 try{tema=localStorage.getItem(CHAVE)||'escuro'}catch(e){}
 const raiz=document.documentElement;
@@ -17,20 +17,15 @@ window.pfCor=function(k){
   return ({grade:c?'rgba(0,0,0,.06)':'rgba(255,255,255,.04)',neutro:c?'rgba(0,0,0,.12)':'rgba(255,255,255,.12)'})[k]||'#999';
 };
 
-const ESCURO_HUB='--bg:#0A0A0A;--s1:#111111;--s2:#1A1A1A;--s3:#242424;--bd:rgba(255,255,255,0.07);--bdo:rgba(230,169,43,0.28);--tx:#fff;--tm:rgba(255,255,255,0.68);--td:rgba(255,255,255,0.38);--or:#E6A92B;';
-const ESCURO_CAMP='--fundo:#0A0A0A;--fundo2:#111111;--fundo3:#1A1A1A;--texto:#E8E4DC;--texto2:#9A9488;--borda:rgba(232,228,220,.08);--laranja:#E6A92B;';
 const st=document.createElement('style');st.id='tema-css';st.textContent=`
 html[data-tema=claro]{
-  --bg:#F2F0EB;--s1:#FFFFFF;--s2:#F5F3EF;--s3:#E9E6E0;--bd:rgba(25,22,18,.11);--bdo:rgba(196,138,22,.40);
-  --tx:#1C1A17;--tm:rgba(28,26,23,.74);--td:rgba(28,26,23,.50);--or:#C48A16;--or-d:rgba(196,138,22,.12);--or-m:rgba(196,138,22,.30);
+  --bg:#F2F0EB;--s1:#FFFFFF;--s2:#F5F3EF;--s3:#E9E6E0;--bd:rgba(25,22,18,.11);
+  --tx:#1C1A17;--tm:rgba(28,26,23,.74);--td:rgba(28,26,23,.50);
   --gr:#16A34A;--re:#DC2626;--am:#D97706;
   --fundo:#F2F0EB;--fundo2:#FFFFFF;--fundo3:#F7F5F1;--texto:#1C1A17;--texto2:#6A645A;--borda:rgba(25,22,18,.12);
   --verde:#1E9A5E;--vermelho:#D23F3F;--azul:#2F7FC0;--roxo:#8B4FD0;
   color-scheme:light;
 }
-/* Menu lateral e barra do topo continuam escuros */
-html[data-tema=claro] .tabs,html[data-tema=claro] .topbar{${ESCURO_HUB}color:#fff}
-html[data-tema=claro] header.top{${ESCURO_CAMP}color:#E8E4DC}
 /* Quadros que tinham fundo escuro fixo */
 html[data-tema=claro] [style*="linear-gradient(135deg,#1a0a00"],html[data-tema=claro] [style*="linear-gradient(135deg,#001a00"]{background:var(--s1)!important}
 html[data-tema=claro] [style*="color:rgba(255,255,255"]{color:var(--tm)!important}
@@ -40,6 +35,23 @@ html[data-tema=claro] .modal-ov{background:rgba(30,26,20,.45)}
 .tema-btn:hover{color:#fff;border-color:rgba(255,255,255,.3)}
 `;
 (document.head||raiz).appendChild(st);
+
+// Lê as cores originais (escuras) da marca para: manter menu e topo escuros e escurecer o destaque no tema claro
+const VARS_HUB=['--bg','--s1','--s2','--s3','--bd','--bdo','--tx','--tm','--td','--or'];
+const VARS_CAMP=['--fundo','--fundo2','--fundo3','--texto','--texto2','--borda','--laranja'];
+function coresDaMarca(){
+  const t=raiz.dataset.tema;delete raiz.dataset.tema;
+  const cs=getComputedStyle(raiz);const pega=l=>l.map(v=>[v,cs.getPropertyValue(v).trim()]).filter(x=>x[1]);
+  const hub=pega(VARS_HUB),camp=pega(VARS_CAMP);raiz.dataset.tema=t;
+  const dec=l=>l.map(([k,v])=>k+':'+v).join(';');
+  const or=(hub.find(x=>x[0]==='--or')||[])[1],la=(camp.find(x=>x[0]==='--laranja')||[])[1];
+  const st2=document.createElement('style');st2.id='tema-css-marca';st2.textContent=`
+html[data-tema=claro]{${or?`--or:color-mix(in srgb,${or} 74%,#000);--or-d:color-mix(in srgb,${or} 14%,transparent);--or-m:color-mix(in srgb,${or} 32%,transparent);--bdo:color-mix(in srgb,${or} 45%,transparent);`:''}${la?`--laranja:color-mix(in srgb,${la} 74%,#000);`:''}}
+html[data-tema=claro] .tabs,html[data-tema=claro] .topbar{${dec(hub)};color:var(--tx)}
+html[data-tema=claro] header.top{${dec(camp)};color:var(--texto)}`;
+  document.head.appendChild(st2);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',coresDaMarca);else coresDaMarca();
 
 window.alternarTema=function(){
   tema=temaClaro()?'escuro':'claro';raiz.dataset.tema=tema;
