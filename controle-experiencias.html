@@ -455,7 +455,7 @@ main{padding:22px 24px 60px;max-width:1600px;margin:0 auto;}
         </div>
         <div class="field">
           <label>Duração (dias)</label>
-          <input type="number" id="f_duracao" value="12" min="1" max="30">
+          <input type="number" id="f_duracao" value="10" min="1" max="30" title="5%: de 3 a 5 dias · 95%: de 8 a 12 dias. Você pode ajustar.">
         </div>
       </div>
       <div class="field">
@@ -888,13 +888,13 @@ function selectPerfil(p){
     el.classList.toggle('selected', el.dataset.perfil===p);
   });
   if(p==='95'){
-    document.getElementById('f_duracao').value = 12;
+    document.getElementById('f_duracao').value = 10;
     document.getElementById('perfilHint').textContent = "Duração sugerida: 10-12 dias · acompanhamento ativo do treinador, sinais de confiança e vínculo são o principal fator de conversão.";
   } else if(p==='5'){
-    document.getElementById('f_duracao').value = 4;
+    document.getElementById('f_duracao').value = 5;
     document.getElementById('perfilHint').textContent = "Duração sugerida: 3-5 dias · acompanhamento leve e pontual, evitar excesso de cobrança, foco em autonomia e diferenciais técnicos.";
   } else {
-    document.getElementById('f_duracao').value = 12;
+    document.getElementById('f_duracao').value = 10;
     document.getElementById('perfilHint').textContent = "Sem qualificação prévia, tratamos como 95% por padrão (mais seguro) até o treinador conseguir qualificar no Dia 1. Ajuste o perfil assim que possível.";
   }
 }
@@ -913,7 +913,7 @@ async function salvarNovaExperiencia(){
     consultor_responsavel: consultorObj ? consultorObj.nome : '-',
     perfil:novaPerfil,
     programa:document.getElementById('f_programa').value,
-    duracao_dias:parseInt(document.getElementById('f_duracao').value)||(novaPerfil==='5'?4:12),
+    duracao_dias:parseInt(document.getElementById('f_duracao').value)||(novaPerfil==='5'?5:10),
     objetivo_especifico:document.getElementById('f_objetivo').value.trim(),
     status:'agendada'
   });
@@ -1782,6 +1782,17 @@ function showToast(msg){
 document.addEventListener('keydown', e=>{
   if(e.key==='Enter' && document.activeElement.id==='loginPass') doLogin();
 });
+</script>
+<script src="tour.js"></script>
+<script src="treinamento.js"></script>
+<script>
+const TOUR_EXP={id:'experiencias',passos:[
+ {el:'#tabKanbanBtn',t:'Kanban das Experiências',x:'Cada experiência numa etapa: agendada, iniciada, consultoria, convertida. A consultora agenda no card de Campanhas e a experiência aparece aqui sozinha.'},
+ {el:'#tabAgendaBtn',t:'Agenda: o que está marcado',x:'Todo dia comece por aqui. Calendário ou lista com as experiências e as tarefas de cada uma (confirmação, áudio de cuidado, consultoria, fechamento).',antes:()=>{}},
+ {el:()=>document.querySelector('#viewAgenda .tab-switch button')||document.getElementById('tabAgendaBtn'),t:'Meus compromissos',x:'Use o filtro <b>Meus compromissos</b> para ver só o que é seu. Consultora vê as confirmações e o fechamento; treinador vê o Dia 1, o áudio de cuidado e a consultoria.'},
+ {el:()=>document.querySelector('.board-header .btn')||document.getElementById('fabBtn'),t:'Nova Experiência',x:'Só use aqui se a pessoa não veio de Campanhas. O normal é agendar pelo card no Kanban de Campanhas: escolha data, hora e quantos dias (5%: 3 a 5 · 95%: 8 a 12).'},
+ {el:'#tabDashBtn',t:'Indicadores',x:'Experiências agendadas, realizadas e convertidas, por consultora e por treinador.'}]};
+window.addEventListener('load',()=>{try{GFTrein.botao('.topbar-actions');if(window.GFTour){GFTour.botao(TOUR_EXP);GFTour.primeiraVez(TOUR_EXP)}}catch(e){console.log('guia',e)}});
 </script>
 </body>
 </html>
