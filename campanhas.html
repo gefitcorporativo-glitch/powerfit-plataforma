@@ -446,7 +446,7 @@ table.vd-table th{color:var(--laranja);font-size:11px;text-transform:uppercase;}
             <div class="fg"><label>Mês de referência</label><input class="fi" type="month" id="w-mes"></div>
           </div>
           <div class="fg" style="margin-bottom:14px"><label>Investimento em tráfego pago (R$)</label><input class="fi" type="number" id="w-invest" placeholder="0" min="0"></div>
-          <div class="fg" style="margin-bottom:14px"><label>Prazo para a 1ª tentativa de todos os nomes da lista (dias úteis)</label><input class="fi" type="number" id="w-prazo" placeholder="2" min="1" max="30"><div style="font-size:11.5px;color:var(--texto2);margin-top:4px">O Meu dia divide os nomes que ainda não receberam tentativa pelos dias até o prazo, para a lista não acumular. Vazio = 2 dias úteis, contados a partir de hoje.</div></div>
+          <div class="fg" style="margin-bottom:14px"><label>Prazo para a 1ª tentativa de todos os nomes da lista (dias úteis)</label><input class="fi" type="number" id="w-prazo" placeholder="2" min="1" max="30"><div style="font-size:11.5px;color:var(--texto2);margin-top:4px">Em quantos dias úteis <b>todos os nomes</b> da lista precisam receber a 1ª tentativa. O Meu dia de cada consultora divide os nomes ainda sem contato pelos dias que faltam (ex.: 120 nomes em 3 dias = 40 por dia) e reajusta todo dia. Vazio = 2 dias úteis a partir de hoje. Depois do upload, confira se ficou alguém <b>sem consultora</b>.</div></div>
 
           <label style="display:block;font-size:12.5px;color:var(--texto2);font-weight:600;margin-bottom:4px;">Perfis desta campanha</label>
           <label class="chk-row"><input type="checkbox" id="w-perfil-leads" onchange="toggleRenovSub()"> Leads Novos</label>
@@ -2362,7 +2362,20 @@ async function criarTarefaAgendaCampanhas(card,categoria,titulo,dataPrevista){
 // Painel resumido, contagem ACUMULADA por etapa (quem chegou em "Experiência Agendada"
 // necessariamente já passou por "Iniciou Atendimento", então conta nos dois).
 // Visão sempre com TODAS as consultoras juntas (visão de gestor), sem filtro individual.
+// Alerta para a gestão: cards ativos sem consultora não entram no Meu dia de ninguém
+function alertaSemConsultora(){
+  let el=document.getElementById('kbSemCons');
+  const sum=document.getElementById('kbSummary');if(!sum)return;
+  if(!el){el=document.createElement('div');el.id='kbSemCons';sum.after(el)}
+  const restrito=typeof ehRestrito==='function'&&ehRestrito();
+  const sem=(kbCards||[]).filter(c=>c.perfil===kbPerfilAtivo&&c.status==='ativo'&&!c.consultora_id);
+  if(restrito||!sem.length||(window.encTravada&&encTravada())){el.innerHTML='';return}
+  el.innerHTML=`<div style="margin:8px 0 4px;padding:10px 14px;border:1px solid var(--vermelho);border-radius:10px;background:rgba(210,63,63,.08);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px">
+    <span style="flex:1;min-width:240px">⚠️ <b>${sem.length} card(s) sem consultora</b> neste funil. Eles não aparecem no Meu dia de ninguém e não recebem a 1ª tentativa.</span>
+    <button class="btn-primary" style="padding:7px 12px;font-size:12.5px" onclick="abrirAtribuirCarteira()">📋 Atribuir carteira</button></div>`;
+}
 function renderKbSummary(){
+  setTimeout(alertaSemConsultora,0);
   const etapas=(ETAPAS[kbPerfilAtivo]||[]).filter(e=>!e.end);
   let cardsDoPerfil=kbCards.filter(c=>c.perfil===kbPerfilAtivo);
   if(kbFiltroConsultor)cardsDoPerfil=cardsDoPerfil.filter(c=>c.consultora_id===kbFiltroConsultor);
