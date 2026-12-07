@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playbook · Time Técnico · Abordagem no salão e planner · Power Fit</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0A;--s1:#121212;--s2:#1A1A1A;--bd:rgba(232,228,220,.1);--tx:#ECE8E0;--tm:#A9A296;--or:#E6A92B;--ok:#3DBA7A;--no:#E05252}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 'Barlow',system-ui,sans-serif}
+a{color:var(--or)}
+.top{position:sticky;top:0;z-index:5;background:#111;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;padding:10px 20px}
+.top img{height:34px}.top b{font-family:'Barlow Condensed';font-size:18px;letter-spacing:.4px;flex:1}
+.top button,.top a.v{background:transparent;border:1px solid rgba(230,169,43,.5);color:var(--or);border-radius:8px;padding:6px 12px;font:600 13px 'Barlow';cursor:pointer;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:30px}
+nav.idx{position:sticky;top:76px;align-self:start;font-size:14px}
+nav.idx a{display:block;color:var(--tm);text-decoration:none;padding:6px 10px;border-left:2px solid var(--bd)}
+nav.idx a:hover{color:var(--tx);border-color:var(--or)}
+.capa{grid-column:1/-1;border:1px solid var(--bd);border-radius:18px;padding:26px 28px;background:linear-gradient(135deg,#1a1408,#0e0e0e)}
+.capa small{color:var(--or);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:12px}
+.capa h1{font-family:'Barlow Condensed';font-size:44px;line-height:1.02;margin:6px 0 8px}
+.capa p{color:var(--tm);margin:0;max-width:760px}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--tm)}.meta b{color:var(--tx)}
+section{scroll-margin-top:80px;margin-bottom:34px}
+h2{font-family:'Barlow Condensed';font-size:30px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+h2 .n{color:var(--or);font-size:20px}
+.sub{color:var(--tm);margin:0 0 14px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+ul{margin:6px 0;padding-left:20px}li{margin:5px 0}
+.fala{position:relative;background:#1b1609;border:1px solid rgba(230,169,43,.35);border-radius:12px;padding:12px 84px 12px 16px;margin:8px 0;font-style:italic}
+.fala:before{content:'💬';font-style:normal;margin-right:6px}
+.fala button{position:absolute;top:8px;right:8px;font:600 11px 'Barlow';background:transparent;border:1px solid rgba(230,169,43,.4);color:var(--or);border-radius:6px;padding:2px 8px;cursor:pointer;font-style:normal}
+.passos{counter-reset:p;display:grid;gap:10px}
+.passo{counter-increment:p;display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+.passo:before{content:counter(p);width:36px;height:36px;border-radius:50%;background:var(--or);color:#111;font:700 18px 'Barlow Condensed';display:flex;align-items:center;justify-content:center}
+.passo h3{margin:2px 0 4px;font-size:17px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ok{border-left:4px solid var(--ok)}.no{border-left:4px solid var(--no)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:rgba(230,169,43,.15);color:var(--or);margin-right:6px}
+.check li{list-style:none;margin-left:-20px;padding:8px 12px;background:var(--s1);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px}
+.check li:before{content:'☐ ';color:var(--or);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--tm);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
+footer{text-align:center;color:#6f6a63;font-size:12.5px;padding:20px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav.idx{display:none}.dois{grid-template-columns:1fr}.capa h1{font-size:34px}}
+@media print{
+ :root{--bg:#fff;--s1:#fff;--s2:#fff;--bd:#ddd;--tx:#111;--tm:#555;--or:#9C6A12}
+ .top,nav.idx,.fala button{display:none!important}.wrap{display:block;padding:0}
+ .capa{background:#fff}.fala{background:#FFF8E6}section{break-inside:auto}.card,.passo,.fala{break-inside:avoid}
+ body{font-size:12.5px}h2{font-size:24px}.capa h1{font-size:32px}}
+</style></head><body>
+<div class="top"><img src="../logo-powerfit.png" alt="Power Fit"><b>Universidade Corporativa · Playbooks</b><a class="v" href="javascript:history.back()">← Voltar</a><button onclick="window.print()">🖨️ Imprimir / PDF</button></div>
+<div class="wrap">
+<div class="capa"><small>Playbook · Time Técnico · Encontro 1 de 2</small>
+<h1>Abordagem no salão, planner e postura</h1>
+<p>Para consultar no dia a dia: como calibrar o perfil 5% ou 95%, o roteiro de 5 minutos com o aluno abordado no salão, o planner como conversa sobre rotina e o posicionamento do treinador.</p>
+<div class="meta"><span>Encontro de <b>27/11/2026</b></span><span>Duração <b>73 min</b></span><span>Com <b>Carlos, Cris, Rodrigo e John</b></span><span>Próximo encontro: <b>consultoria técnica</b></span></div></div>
+
+<nav class="idx">
+<a href="#s1">1 · A ideia central</a><a href="#s2">2 · 5% ou 95%</a><a href="#s3">3 · Escanear o salão</a><a href="#s4">4 · Roteiro de 5 minutos</a><a href="#s5">5 · Avaliação ou consultoria</a><a href="#s6">6 · Planner é conversa</a><a href="#s7">7 · Alunos de mais idade</a><a href="#s8">8 · Consultoria: o básico</a><a href="#s9">9 · Postura e imagem</a><a href="#s10">10 · Checklist do turno</a><a href="#s11">11 · Missões até o próximo encontro</a>
+</nav>
+<main>
+<section id="s1"><h2><span class="n">1</span>A ideia central</h2><p class="sub">Se lembrar de uma coisa só, lembre desta.</p>
+<div class="card"><h3>O treinador comanda o salão e vai até o aluno.</h3><ul>
+<li>O planner é a <b>porta de entrada da conversa</b>, não um questionário para cumprir tabela.</li>
+<li><b>Sempre compensa</b> fazer o planner. Planner iniciado vale para Experiência, aluno novo e aluno abordado no salão.</li>
+<li>Muita gente não pede ajuda, mas precisa. Quem espera o aluno pedir já perdeu o aluno.</li></ul></div></section>
+
+<section id="s2"><h2><span class="n">2</span>Perfil 5% ou 95%: como calibrar</h2><p class="sub">A classificação vem de vendas como dica. Quem confirma é você, no Dia 1.</p>
+<div class="dois"><div class="card"><h3><span class="tag">5%</span>Autossuficiente</h3><ul><li>Já sabe treinar sozinho e <b>não quer</b> acompanhamento.</li><li>Atenção ao inverso: o profissional da área que diz "monta pra mim que eu sigo" também é 5%.</li><li>Ofereça o desafio de 21 dias e a consultoria. Recusou? Tudo bem, sem planner.</li></ul></div>
+<div class="card"><h3><span class="tag">95%</span>Quer e precisa de ajuda</h3><ul><li>Pediu correção, treino montado, acompanhamento: trate como 95%, mesmo que tenha vindo marcado como 5%.</li><li>Planner completo, revisão a cada 21 dias e consultoria.</li></ul></div></div>
+<div class="card no"><h3>Não faça</h3><ul><li>Julgar o time de vendas pela classificação. Elas têm menos repertório e menos tempo com a pessoa.</li><li>Decidir pelo aluno se "vale a pena" fazer o planner.</li></ul></div>
+<div class="fala">Olha, esse planejamento aqui é para quem quer um acompanhamento de perto. A gente faz uma revisão daqui a 21 dias e transforma o treino num desafio. Se fizer sentido pra você, eu começo hoje com você.<button onclick="cp(this)">Copiar</button></div></section>
+
+<section id="s3"><h2><span class="n">3</span>Escanear o salão</h2><p class="sub">O princípio que vem antes do planner, todo turno.</p>
+<div class="card"><h3>Perguntas para fazer a si mesmo olhando o salão</h3><ul>
+<li>Quem aqui ainda não sabe o que é o planner?</li><li>Quem eu não sei se é 5% ou 95%?</li><li>De quem eu não sei o nome? Quem não sabe o meu nome?</li><li>Quem cuida do treino dessa pessoa?</li></ul></div>
+<div class="card"><h3>Por que os alunos se fecham</h3><p style="margin:0">Fone de ouvido e distância são proteção: eles se acostumaram com abordagens para vender personal. A sua abordagem é de cuidado. De 50 alunos abordados, quase ninguém vai responder mal, e os outros vão agradecer, conectar e marcar consultoria.</p></div>
+<div class="card"><h3>O dono da casa</h3><p style="margin:0">No seu churrasco, ninguém entra, abre a geladeira e pega uma cerveja sem você dar as boas-vindas. No salão é igual: é o treinador quem recebe, apresenta e oferece ajuda.</p></div>
+<div class="fala">Oi, tudo bem? Eu sou o [seu nome], treinador aqui. Como está o seu treino? Quem está te acompanhando?<button onclick="cp(this)">Copiar</button></div></section>
+
+<section id="s4"><h2><span class="n">4</span>Roteiro de 5 minutos com o aluno abordado</h2><p class="sub">Construído em grupo no encontro. Do "oi" até a recepção.</p>
+<div class="passos">
+<div class="passo"><div><h3>Abordar e apresentar</h3>Pergunte do treino e conte que existe revisão a cada 21 dias e consultoria. Se o salão estiver corrido, peça para ela te procurar antes de ir embora.<div class="fala">A gente faz um negócio legal aqui: a cada 21 dias revisa o seu treino e tem uma consultoria comigo. Antes de ir embora, me procura que eu te explico com calma.<button onclick="cp(this)">Copiar</button></div></div></div>
+<div class="passo"><div><h3>Abrir o planner (sem preencher tudo)</h3>Prancheta na mão: nome, rotina, dias que consegue treinar, o que já faz. Lápis vale, depois você completa.</div></div>
+<div class="passo"><div><h3>Marcar a 1ª revisão já</h3>Não espere 21 dias: marque para <b>quinta ou sexta da semana seguinte</b>. No sistema, coloque o vencimento do treino nessa data. Se ela não tem treino lançado, insira um treino simples para os dias combinados.<div class="fala">Vamos fazer a sua primeira revisão na sexta, nesse mesmo horário que você vem. É o pontapé inicial do seu projeto: a gente transforma em um desafio de três semanas.<button onclick="cp(this)">Copiar</button></div></div></div>
+<div class="passo"><div><h3>Perguntar da avaliação física</h3>Quando foi a última? Já fez a nossa avaliação completa? (ideia do Carlos)</div></div>
+<div class="passo"><div><h3>Oferecer avaliação ou consultoria</h3>Se puder, avaliação. Se não puder agora, a <b>consultoria do método, sem custo</b>, e o mapeamento de sintomas. Veja a seção 5.</div></div>
+<div class="passo"><div><h3>Levar pela mão até a recepção</h3>Ela sai com o link do mapa de sintomas no WhatsApp, a consultoria marcada e a revisão agendada. Guarde o planner na sua pasta.</div></div>
+</div>
+<div class="card ok" style="margin-top:12px"><h3>Resultado em 5 minutos</h3><p style="margin:0">Uma aluna que "só fazia uns exercícios" sai percebida, conduzida e com um projeto: mapa de sintomas, consultoria e revisão de treino marcadas.</p></div></section>
+
+<section id="s5"><h2><span class="n">5</span>Avaliação ou consultoria: como oferecer</h2><p class="sub">Mostre que você quer ajudar, não vender.</p>
+<div class="fala">O ideal é você fazer uma avaliação nova, a nossa é bem completa. Vamos ali na recepção ver se tem vaga?<button onclick="cp(this)">Copiar</button></div>
+<div class="fala">Se não der pra fazer a avaliação agora, tranquilo. A gente faz a consultoria, que é do nosso método e não tem custo, pra você entender o caminho. Depois, quando der, você marca a avaliação. Eu não vou te largar.<button onclick="cp(this)">Copiar</button></div>
+<div class="card"><ul><li>A consultoria preenche o vazio de quem não pode pagar a avaliação agora. A avaliação serve para comparar dados depois.</li><li>Quem já tem várias avaliações facilita: "Quando foi a última? Vamos marcar outra."</li><li>Quando o aluno sente o cuidado, a reciprocidade faz o resto: muitos acabam comprando a avaliação (às vezes duas).</li></ul></div></section>
+
+<section id="s6"><h2><span class="n">6</span>Planner é conversa sobre rotina</h2><p class="sub">O objetivo não é escrever segunda, quarta e sexta.</p>
+<div class="card"><h3>Escala de trabalho que muda toda semana</h3><ul><li>Planeje a <b>estrutura</b> (por exemplo, nunca dois dias seguidos) e adapte a cada semana.</li><li>Na semana de terça e quinta sem sábado, o treino de quinta pode ficar um pouco mais forte e com mais descanso depois.</li></ul>
+<div class="fala">Me fala mais da sua escala. A semana que vem você já sabe? E essa semana, como foi? Você consegue vir depois do trabalho?<button onclick="cp(this)">Copiar</button></div></div>
+<div class="card"><h3>O diferencial é o projeto, não o exercício</h3><p style="margin:0">Ferramentas de IA já montam um bom treino. Só o treinador sabe que ele joga futebol com o filho no domingo, pedala no sábado e trabalha à noite. É isso que vai para o planejamento.</p></div></section>
+
+<section id="s7"><h2><span class="n">7</span>Alunos de mais idade</h2><p class="sub">Frequência irregular é motivo para fazer o planner, não para desistir dele.</p>
+<div class="card"><ul><li>Faça o planner no primeiro dia, para mapear a rotina e prever as faltas.</li><li>Fale a língua deles: <b>tratamento</b>. Quem tem diabetes ou pré-diabetes precisa de frequência e sequência.</li><li>Eles quase nunca pedem acompanhamento, mas aceitam e agradecem quando a gente oferece.</li><li>O combinado não está acontecendo? Sente e reorganize a rotina junto. É aí que aparece o seu cuidado.</li></ul></div>
+<div class="fala">Pra gente cuidar bem da sua saúde, é importante saber como você vai conseguir vir. Vamos planejar algo que você consiga fazer nas próximas três semanas sem parar?<button onclick="cp(this)">Copiar</button></div></section>
+
+<section id="s8"><h2><span class="n">8</span>Consultoria: o básico (detalhes no próximo encontro)</h2>
+<div class="card"><ul><li>20 a 25 minutos, mapa de sintomas aberto, conversa sobre treino e planejamento.</li><li>Não é consulta médica: não se dá diagnóstico das 15 áreas. Sintoma alto? Oriente hidratação, sono, alimentação e exercício e, se for o caso, um especialista.</li><li>A sala de consultoria é o cenário de autoridade: é a hora de mostrar que você é muito mais que "o correria do salão".</li></ul></div></section>
+
+<section id="s9"><h2><span class="n">9</span>Postura e imagem no salão</h2><p class="sub">Imagem vende primeiro. Não basta ser correto, é preciso parecer correto.</p>
+<div class="dois"><div class="card ok"><h3>Faça</h3><ul><li>Corrija direto com a pessoa, em particular e com calma (peso não guardado, regra da casa).</li><li>Entregue o salão organizado para o colega do próximo turno.</li><li>Uniforme impecável; boné, se usar, de frente e com a marca.</li><li>Mantenha distância profissional com todos, inclusive com quem é seu amigo.</li></ul></div>
+<div class="card no"><h3>Evite</h3><ul><li>Expor um aluno na frente dos outros: quem ouve tem medo de ser o próximo e vai embora.</li><li>Encher a academia de avisos no lugar de se posicionar.</li><li>Abraços e intimidade no salão: todo mundo está olhando.</li><li>Rir em grupo perto de um aluno: ele pode achar que é dele.</li></ul></div></div>
+<div class="card"><h3>Confronto não é briga</h3><p style="margin:0">É mostrar o limite com educação. Sem posicionamento não há autoridade, e sem autoridade o aluno não confia na sua orientação.</p></div></section>
+
+<section id="s10"><h2><span class="n">10</span>Checklist do turno</h2>
+<ul class="check"><li>Escaneei o salão e abordei quem treina sozinho ou eu ainda não conhecia.</li><li>Abri um planner para cada aluno abordado (mesmo incompleto).</li><li>Marquei a 1ª revisão (quinta ou sexta) e lancei o vencimento do treino no sistema.</li><li>Levei quem aceitou até a recepção: mapa de sintomas, consultoria ou avaliação.</li><li>Guardei os planners na minha pasta.</li><li>Entreguei o salão organizado.</li><li>Lancei o meu dia (planners iniciados, revisões, experiências).</li></ul></section>
+
+<section id="s11"><h2><span class="n">11</span>Missões até o próximo encontro</h2>
+<table><thead><tr><th>Missão</th><th>Quem</th><th>Prazo</th></tr></thead><tbody>
+<tr><td>Abordar alunos que treinam sozinhos e iniciar um planner por aluno abordado</td><td>Carlos, Cris, Rodrigo e John</td><td>Até o próximo encontro</td></tr>
+<tr><td>Marcar a 1ª revisão e lançar o vencimento do treino no sistema</td><td>Treinadores</td><td>Contínuo</td></tr>
+<tr><td>Subir a carteira de cada treinador na Área do Treinador</td><td>Treinadores, com o John</td><td>Antes do 2º encontro</td></tr>
+<tr><td>Testar o lançamento do dia (planners iniciados) e anotar dúvidas</td><td>John e treinadores</td><td>Antes do 2º encontro</td></tr>
+<tr><td>Anotar as dúvidas sobre os campos do planner</td><td>John</td><td>Antes do 2º encontro</td></tr>
+<tr><td>Combinar a regra de entregar o salão organizado entre os turnos</td><td>Treinadores, com o John</td><td>A definir</td></tr>
+</tbody></table></section>
+</main></div>
+<footer>Power Fit · Universidade Corporativa · Metodologia GeFit</footer>
+<script>
+function cp(b){const t=b.parentNode.innerText.replace(/Copiar$|Copiado ✓$/,'').trim();navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiado ✓';setTimeout(()=>b.textContent='Copiar',1500)}).catch(()=>{})}
+</script>
+</body></html>
