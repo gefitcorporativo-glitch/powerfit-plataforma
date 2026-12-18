@@ -69,6 +69,7 @@ select.fi-sel:focus{outline:none;border-color:var(--or)}
 .nav-group-label:first-child{padding-top:2px}
 .tab:hover{color:var(--tm);background:var(--s2)}.tab.active{color:var(--or);border-left-color:var(--or);background:var(--s2)}
 .tab-admin{display:none}.tab-admin.show{display:block}
+body:not(.doc-pode) .doc-only{display:none!important}
 .main{padding:24px 32px;margin-left:210px}
 @media(max-width:900px){.tabs{position:static;width:100%;flex-direction:row;flex-wrap:wrap;height:auto;bottom:auto}.main{margin-left:0}.nav-group-label{width:100%}}
 .panel{display:none}.panel.active{display:block}
@@ -418,6 +419,9 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
     <div class="tab" data-tab="retencao" onclick="switchTab('retencao')">Retenção</div>
     <div class="tab" data-tab="alunos" onclick="switchTab('alunos')">Alunos</div>
     <div class="tab" data-tab="areatreinador" onclick="switchTab('areatreinador')">🏋️ Área do Treinador</div>
+
+    <div class="nav-group-label doc-only">📁 Documentos</div>
+    <div class="tab doc-only" onclick="abrirDocumentos()" title="Contratos, minutas e termos da academia, na área GeFit (abre em nova aba, já logado)">📁 Documentos GeFit ↗</div>
 
     <div class="nav-group-label">⚙️ Sistema</div>
     <div class="tab tab-admin" id="tab-admin" data-tab="admin" onclick="switchTab('admin')">⚡ Todas as Academias</div>
@@ -1684,6 +1688,10 @@ function abrirCentralLeads(){
   if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
   window.open(`central-leads.html?uid=${encodeURIComponent(sessao.id)}${acParam()}`,'_blank');
 }
+function abrirDocumentos(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
+  window.open(`documentos.html?uid=${encodeURIComponent(sessao.id)}`,'_blank');
+}
 function abrirAgendaUnificada(){
   if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
   window.location.href=`controle-experiencias.html?uid=${encodeURIComponent(sessao.id)}${acParam()}&tab=agenda`;
@@ -1722,6 +1730,7 @@ async function iniciarApp(){
   document.getElementById('btn-add-cons-top').style.display='block';document.getElementById('btn-lancar-top').style.display='block';
   document.getElementById('loading-ov').classList.remove('hide');
   aplicarModoConsultor();
+  document.body.classList.toggle('doc-pode',!!(sessao&&['gestor','admin'].includes(sessao.role)));
   await loadAll();
   checkWelcome();
 }
